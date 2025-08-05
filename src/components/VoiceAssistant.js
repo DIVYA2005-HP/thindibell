@@ -14,19 +14,26 @@ export default function VoiceAssistant() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Set up event handlers
     recognition.onresult = (event) => {
       const command = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
       setTranscript(command);
       handleVoiceCommand(command);
     };
 
-    
     recognition.onend = () => {
-      if (listening) recognition.start(); 
+      if (listening) recognition.start();
     };
 
     recognition.onerror = (event) => {
       console.error('Speech recognition error:', event.error);
+    };
+
+    // Clean up event handlers on unmount
+    return () => {
+      recognition.onresult = null;
+      recognition.onend = null;
+      recognition.onerror = null;
     };
   }, [listening]);
 
