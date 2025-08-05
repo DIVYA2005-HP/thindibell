@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const recognition = new SpeechRecognition();
 
-recognition.continuous = true; // ✅ Keep mic on
+recognition.continuous = true; 
 recognition.interimResults = false;
 recognition.lang = 'en-US';
 
@@ -14,16 +14,15 @@ export default function VoiceAssistant() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Triggered when speech is detected
     recognition.onresult = (event) => {
       const command = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
       setTranscript(command);
       handleVoiceCommand(command);
     };
 
-    // Restart recognition if it stops unexpectedly
+    
     recognition.onend = () => {
-      if (listening) recognition.start(); // 🔁 Auto-restart
+      if (listening) recognition.start(); 
     };
 
     recognition.onerror = (event) => {
@@ -32,15 +31,19 @@ export default function VoiceAssistant() {
   }, [listening]);
 
   const handleVoiceCommand = (command) => {
-    if (command.includes("home")) navigate("/");
-    else if (command.includes("cart")) navigate("/cart");
-    else if (command.includes("orders")) navigate("/orders");
-    else if (command.includes("checkout")) navigate("/checkout");
-    else if (command.includes("search") || command.includes("menu")) navigate("/restaurants");
-    else if (command.includes("login")) navigate("/login");
-    else if (command.includes("signup")) navigate("/signup");
-    else if (command.includes("place order")) navigate("/placeorder");
-    else if (command.includes("stop listening") || command.includes("turn off mic")) stopListening();
+    const cmd = command.toLowerCase();
+    if (cmd.includes("home") || cmd.includes("main page") || cmd.includes("dashboard")) navigate("/");
+    else if (cmd.includes("cart") || cmd.includes("my cart") || cmd.includes("shopping")) navigate("/cart");
+    else if (cmd.includes("order history") || cmd.includes("orders") || cmd.includes("my orders") || cmd.includes("history")) navigate("/orders");
+    else if (cmd.includes("checkout") || cmd.includes("payment") || cmd.includes("pay now")) navigate("/checkout");
+    else if (cmd.includes("search") || cmd.includes("menu") || cmd.includes("restaurants") || cmd.includes("find food") || cmd.includes("browse")) navigate("/restaurants");
+    else if (cmd.includes("login") || cmd.includes("sign in") || cmd.includes("log in")) navigate("/login");
+    else if (cmd.includes("signup") || cmd.includes("register") || cmd.includes("sign up")) navigate("/signup");
+    else if (cmd.includes("place order") || cmd.includes("order now") || cmd.includes("make order")) navigate("/placeorder");
+    else if (cmd.includes("my account") || cmd.includes("profile") || cmd.includes("account")) navigate("/my-account");
+    else if (cmd.includes("edit profile") || cmd.includes("update profile") || cmd.includes("change profile")) navigate("/edit-profile");
+    else if (cmd.includes("bill") || cmd.includes("invoice")) navigate("/bill");
+    else if (cmd.includes("stop listening") || cmd.includes("turn off mic") || cmd.includes("stop mic") || cmd.includes("mic off")) stopListening();
     else console.log("Command not recognized:", command);
   };
 

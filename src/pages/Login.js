@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 function Login() {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('user');
   const [errors, setErrors] = useState({});
@@ -10,10 +10,10 @@ function Login() {
 
   const validate = () => {
     const newErrors = {};
-    if (!email) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
-      newErrors.email = 'Enter a valid email';
+    if (!username.trim()) {
+      newErrors.username = 'Username is required';
+    } else if (username.length < 3) {
+      newErrors.username = 'Username must be at least 3 characters';
     }
 
     if (!password) {
@@ -29,6 +29,10 @@ function Login() {
   const handleSubmit = e => {
     e.preventDefault();
     if (!validate()) return;
+
+    // Always set username for Navbar display
+    localStorage.setItem('thindi_user_name', username);
+    window.dispatchEvent(new Event('thindi_user_login'));
 
     console.log(`Logging in as ${role}`);
     if (role === 'admin') navigate('/admin');
@@ -177,7 +181,7 @@ function Login() {
         `}
       </style>
 
-       <div className="login-card">
+      <div className="login-card">
         <img
           src="../images/thindi bell.jpg"
           alt="Thindi Bell Logo"
@@ -200,14 +204,14 @@ function Login() {
           </select>
 
           <input
-            type="email"
+            type="text"
             className="login-input"
-            placeholder="Email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
+            placeholder="Username"
+            value={username}
+            onChange={e => setUsername(e.target.value)}
             onBlur={validate}
           />
-          {errors.email && <span style={{ color: '#ff4d4f', fontSize: '0.9rem' }}>{errors.email}</span>}
+          {errors.username && <span style={{ color: '#ff4d4f', fontSize: '0.9rem' }}>{errors.username}</span>}
 
           <input
             type="password"
@@ -228,6 +232,33 @@ function Login() {
           New to ThindiBell?
           <Link to="/signup">Register here</Link>
         </div>
+        {/* Google Login Button at the bottom */}
+        <button
+          type="button"
+          className="google-login-btn"
+          onClick={() => alert('Google login not yet implemented')}
+          style={{
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '10px',
+            background: '#fff',
+            color: '#444',
+            border: '1px solid #eee',
+            borderRadius: '7px',
+            fontWeight: 600,
+            fontSize: '1.05rem',
+            padding: '0.7rem 0',
+            marginTop: '1.1rem',
+            cursor: 'pointer',
+            boxShadow: '0 2px 8px #0001',
+            transition: 'background 0.2s, color 0.2s',
+          }}
+        >
+          <svg width="22" height="22" viewBox="0 0 48 48" style={{marginRight: 6}}><g><path fill="#4285F4" d="M44.5 20H24v8.5h11.7C34.7 33.9 29.8 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 6 .9 8.3 2.7l6.2-6.2C34.2 4.5 29.4 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.5 20-21 0-1.3-.1-2.7-.3-4z"/><path fill="#34A853" d="M6.3 14.7l7 5.1C15.5 16.1 19.4 13 24 13c3.1 0 6 .9 8.3 2.7l6.2-6.2C34.2 4.5 29.4 3 24 3c-7.2 0-13 5.8-13 13 0 2.1.5 4.1 1.3 5.7z"/><path fill="#FBBC05" d="M24 44c5.8 0 10.7-3.1 13.7-7.7l-6.3-5c-2.1 1.4-4.7 2.2-7.4 2.2-5.7 0-10.5-3.9-12.2-9.1l-7 5.4C7.9 39.1 15.3 44 24 44z"/><path fill="#EA4335" d="M44.5 20H24v8.5h11.7c-1.1 3.1-4.2 6.5-11.7 6.5-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 6 .9 8.3 2.7l6.2-6.2C34.2 4.5 29.4 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.5 20-21 0-1.3-.1-2.7-.3-4z"/></g></svg>
+          Continue with Google
+        </button>
       </div>
     </div>
   );

@@ -12,12 +12,21 @@ import Checkout from './pages/Checkout';
 import Placeorder from './pages/Placeorder';
 import Bill from './pages/Bill';
 import Navbar from './components/Navbar';
+import MyAccount from './pages/MyAccount';
+import EditProfile from './pages/EditProfile';
+import { Navigate, Outlet } from 'react-router-dom';
+// Protect routes: if not logged in, redirect to login
+function RequireAuth() {
+  const isLoggedIn = !!localStorage.getItem('thindi_user_name');
+  return isLoggedIn ? <Outlet /> : <Navigate to="/login" replace />;
+}
 
 const VoiceAssistant = () => {
   const recognitionRef = useRef(null);
   const navigate = useNavigate();
   const [listening, setListening] = useState(false);
   const [lastCommand, setLastCommand] = useState('');
+  const [backendResponse, setBackendResponse] = useState('');
 
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -37,15 +46,17 @@ const VoiceAssistant = () => {
       setLastCommand(command);
       console.log("Command:", command);
       handleCommand(command);
+      fetchBackend(command); // Send command to backend
     };
 
     recognition.onend = () => {
-      if (listening) recognition.start(); // Keep listening if toggled ON
+      if (listening) recognition.start();
     };
 
     recognitionRef.current = recognition;
   }, [listening]);
 
+  // 👉 Voice command navigation logic
   const handleCommand = (cmd) => {
     if (cmd.includes('home')) navigate('/');
     else if (cmd.includes('menu')) navigate('/restaurants');
@@ -56,10 +67,31 @@ const VoiceAssistant = () => {
     else if (cmd.includes('bill')) navigate('/bill');
     else if (cmd.includes('history')) navigate('/orders');
     else if (cmd.includes('check out')) navigate('/checkout');
-    else if (cmd.includes('pizza')) navigate('/menu/1'); // example menu ID for pizza
+    else if (cmd.includes('pizza')) navigate('/menu/1'); // Example
     else alert(`Command "${cmd}" not recognized`);
   };
 
+  // 👉 Backend call using fetch()
+  const fetchBackend = async (cmd) => {
+    try {
+      const res = await fetch('http://localhost:8070/api/command', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ command: cmd })
+      });
+
+      const data = await res.text(); // or use .json() if JSON returned
+      setBackendResponse(data);
+      console.log("Backend Response:", data);
+    } catch (error) {
+      console.error("Failed to reach backend:", error);
+      setBackendResponse("Failed to contact server.");
+    }
+  };
+
+  // 🎙️ Mic Toggle
   const toggleMic = () => {
     if (!recognitionRef.current) return;
 
@@ -106,34 +138,37 @@ const VoiceAssistant = () => {
           boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
           fontSize: '0.9rem'
         }}>
-          <strong>Heard:</strong> {lastCommand}
+          <strong>Heard:</strong> {lastCommand}<br />
+          <strong>Backend:</strong> {backendResponse}
         </div>
       )}
     </div>
   );
 };
 
+// 📱 Main App
 function App() {
   return (
     <CartProvider>
       <Router>
         <Navbar />
         <div style={{ height: "70px" }}></div>
-
-        {/* Voice Assistant Always Active */}
         <VoiceAssistant />
-
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/restaurants" element={<Restaurants />} />
-          <Route path="/menu/:id" element={<Menu />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/orders" element={<OrderHistory />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/placeorder" element={<Placeorder />} />
-          <Route path="/bill" element={<Bill />} />
+          <Route element={<RequireAuth />}> {/* All routes below require login */}
+            <Route path="/" element={<Home />} />
+            <Route path="/restaurants" element={<Restaurants />} />
+            <Route path="/menu/:id" element={<Menu />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/orders" element={<OrderHistory />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/placeorder" element={<Placeorder />} />
+            <Route path="/bill" element={<Bill />} />
+            <Route path="/my-account" element={<MyAccount />} />
+            <Route path="/edit-profile" element={<EditProfile />} />
+          </Route>
         </Routes>
       </Router>
     </CartProvider>

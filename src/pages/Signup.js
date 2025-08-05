@@ -50,6 +50,10 @@ function Signup() {
     e.preventDefault();
     if (!validate()) return;
 
+    // Store user name in localStorage for prefill and for Navbar display after login
+    localStorage.setItem('thindi_user_name_signup', name);
+    localStorage.setItem('thindi_user_name', name);
+
     console.log({ role, name, email, password, secretKey, vehicle });
     navigate('/login');
   };
